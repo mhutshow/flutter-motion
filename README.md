@@ -7,6 +7,14 @@ animation instead of random effects.
 
 No packages needed. The kit is plain Flutter: copy it into a project and use it.
 
+<p align="center">
+  <a href="demo/flutter-motion.mp4">
+    <img src="demo/00-video-preview.gif" width="420" alt="Make your app come alive: a one-minute tour of the kit. Click to watch the full video.">
+  </a>
+  <br>
+  <a href="demo/flutter-motion.mp4"><b>Watch the one-minute tour</b></a>
+</p>
+
 ## Six screens built with the kit
 
 Every clip below is one of the example screens that ship with the skill
