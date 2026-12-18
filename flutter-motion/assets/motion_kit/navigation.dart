@@ -149,7 +149,8 @@ class _TabButton extends StatelessWidget {
           const SizedBox(height: 2),
           AnimatedDefaultTextStyle(
             duration: MotionTokens.fast,
-            style: TextStyle(
+            // Built on the app's own text style, so its font is kept.
+            style: DefaultTextStyle.of(context).style.copyWith(
               fontSize: 11,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: color,
@@ -230,7 +231,7 @@ class SlidingSegments extends StatelessWidget {
                       child: Center(
                         child: AnimatedDefaultTextStyle(
                           duration: MotionTokens.fast,
-                          style: TextStyle(
+                          style: DefaultTextStyle.of(context).style.copyWith(
                             fontSize: 14,
                             fontWeight: i == index
                                 ? FontWeight.w600

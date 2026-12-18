@@ -6,12 +6,16 @@ premium" turns into consistent, purposeful animation instead of random effects.
 
 No packages needed. The kit is plain Flutter: copy it into a project and use it.
 
-| Drawn icons and bottom bar | Bloom action button | Results in place | Stamp moment |
-|---|---|---|---|
-| ![Drawn icons and a floating bottom bar](demo/01-icons-and-bottom-bar.png) | ![Bloom action button, open](demo/02-bloom-button.png) | ![A button that became its result](demo/03-results-in-place.png) | ![A PAID stamp landing](demo/04-stamp.png) |
+| Drawn icons and bottom bar | Bloom button and bloom screen |
+|---|---|
+| ![Icons that play when tapped, and a bottom bar whose pill slides](demo/01-icons-and-bottom-bar.gif) | ![An action button that blooms into its actions, and a screen that grows out of it](demo/02-bloom-button.gif) |
 
-The screenshots are from the gallery screen that ships with the skill
-(`flutter-motion/assets/examples/motion_gallery.dart`). Everything in them moves.
+| Results in place, stamp, sent | Segments, shake, loading |
+|---|---|
+| ![A tick that draws, a button that becomes its result, a stamp and a paper plane](demo/03-results-and-moments.gif) | ![Sliding segments, a shake for wrong, a section that opens with loading placeholders](demo/04-segments-shake-loading.gif) |
+
+The clips are rendered from the gallery screen that ships with the skill
+(`flutter-motion/assets/examples/motion_gallery.dart`). The blue dot marks a tap.
 
 ## What is in the kit
 
@@ -61,7 +65,7 @@ flutter-motion/          the skill itself
   references/            motion principles, kit reference, recipes
   assets/motion_kit/     the widgets
   assets/examples/       gallery screen and tests
-demo/                    screenshots for this page
+demo/                    clips for this page
 ```
 
 ## Licence
