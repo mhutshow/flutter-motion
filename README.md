@@ -1,7 +1,7 @@
 # flutter-motion
 
 A Claude skill that makes Flutter apps feel smooth and alive. It gives Claude
-a set of motion rules, a kit of about sixty ready-made widgets and six example
+a set of motion rules, a kit of about fifty ready-made widgets and six example
 screens, so "make this app feel premium" turns into consistent, purposeful
 animation instead of random effects.
 
