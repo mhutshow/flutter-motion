@@ -2,7 +2,8 @@
 
 Everything in `assets/motion_kit/`, grouped by the moment it serves. One
 import brings it all in: `import 'motion_kit/motion_kit.dart';`.
-`assets/examples/motion_gallery.dart` shows each one working.
+`assets/examples/motion_gallery.dart` shows each one working, and
+`assets/examples/showcase/` uses them in six whole screens.
 
 ## Contents
 - Files
@@ -16,6 +17,13 @@ import brings it all in: `import 'motion_kit/motion_kit.dart';`.
 - Navigation: bottom bar, segments
 - Bloom: action button, screen opening
 - Empty, loading, error, expanding
+- Charts
+- Things the finger moves: slide to confirm, card deck, swipe actions
+- Two-state controls: morphing icons, like, switch, flip
+- Scrolling: reveal, parallax, folding header
+- Pagers: depth carousel, dots
+- Text and number entry: word reveal, stepper, passcode
+- Changing screens, and the banner
 - Bigger pieces: hold-to-talk, built-from bar
 - Surfaces
 - Using the kit with stock Material widgets
@@ -35,6 +43,13 @@ import brings it all in: `import 'motion_kit/motion_kit.dart';`.
 | `bloom.dart` | `BloomFab`, `BloomAction`, `BloomRoute` | motion, glyph |
 | `empty_state.dart` | `EmptyState` | motion, glyph |
 | `feedback.dart` | `Shake`, `ExpandSection`, `Skeleton` | motion |
+| `charts.dart` | `LiveBars`, `LiveLine` | motion |
+| `gestures.dart` | `SlideToConfirm`, `SwipeDeck`, `SwipeDeckController`, `SwipeSide`, `SwipeActions`, `SwipeAction` | motion, `live_icons.dart` |
+| `morph.dart` | `MorphIcon`, `Morph`, `LikeButton`, `LiveSwitch`, `FlipCard`, `Sheen` | motion, glyph |
+| `scroll.dart` | `RevealOnScroll`, `Parallax`, `CollapsingHeader` | motion |
+| `carousel.dart` | `DepthCarousel`, `PageDots` | motion |
+| `inputs.dart` | `WordReveal`, `CountStepper`, `PinDots`, `NumberPad` | motion, `feedback.dart` |
+| `transitions.dart` | `MotionRoute`, `TopBanner` | motion |
 | `built_from_bar.dart` | `BuiltFromBar`, `TypeIn`, `builtFromLine`, `filledLine` | motion, glyph |
 | `hold_to_talk.dart` | `HoldToTalkBar`, `HoldRecorder` | motion, glyph |
 
@@ -235,6 +250,144 @@ from a round button; use the normal page push for moving deeper into a list.
 | `Shake(trigger: attempts, child: field)` | A short "no" when something is wrong: bad code, missing field. Change `trigger` to shake again |
 | `ExpandSection(title:, child:)` | A section that opens and closes smoothly with a turning chevron. Its child is not built while closed |
 
+## Charts
+
+**`LiveLine(values:, height:, color:, fill:)`**: a line chart that draws
+itself from the left with a soft fill, and lands a dot on the last point.
+Pass a new list and the line bends to the new shape (a new list object, not
+the same one changed in place).
+
+**`LiveBars(values:, labels:, selected:, onSelect:, format:)`**: bars that
+grow from the baseline one after another, and move to new heights when the
+values change. With `selected` set, that bar takes the primary colour and
+its value appears above it; the rest go quiet.
+
+```dart
+LiveBars(
+  values: week,
+  labels: const ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  selected: day,
+  onSelect: (i) => setState(() => day = i),
+  format: (v) => '\$${v.round()}',
+)
+```
+Both are for a glanceable trend inside a screen. For axes, zoom or many
+series use a chart package and keep these for the summary.
+
+## Things the finger moves
+
+The rule for all three: while the finger is down the thing follows it
+exactly, with no easing. Animation starts only when it lets go.
+
+**`SlideToConfirm(label:, onConfirmed:)`**: a knob dragged across a track,
+for actions that must not happen by accident (pay, send, delete for good).
+Let go early and it springs back. At the end it shows a spinner while
+`onConfirmed` runs, then the whole track becomes the result.
+
+```dart
+SlideToConfirm(
+  label: 'Slide to send',
+  onConfirmed: () async {
+    final ok = await pay();
+    return ok ? 'Sent to Leo' : null;   // null puts the knob back
+  },
+)
+```
+`initialDone: 'Sent to Leo'` starts it finished. Screen readers get it as a
+button. Use it once per flow; a slider on every button is a chore.
+
+**`SwipeDeck(itemCount:, itemBuilder:, onSwiped:, controller:, empty:, overlayBuilder:)`**:
+a stack of cards to flick through. The top card follows the finger and
+tilts, the cards behind step forward, and a card let go near the middle
+springs back. `overlayBuilder` gets a pull from -1 to 1 to fade in a "Skip"
+or "Save" mark. A `SwipeDeckController` lets buttons do the same
+(`swipe(SwipeSide.right)`, `undo()`), which is also the accessible path, so
+always offer the buttons. Give the deck a new `key` to start over.
+
+**`SwipeActions(actions: [SwipeAction(label:, icon:, color:, onTap:)], child: row)`**:
+a list row that slides left to uncover buttons. They grow in as they are
+uncovered, a half-open row settles open or shut, and opening one row shuts
+the last. Screen readers get the actions by name. Two or three actions at
+most; put the destructive one last (nearest the edge).
+
+## Two-state controls
+
+| Widget | Use for |
+|---|---|
+| `MorphIcon(Morph.playPause, toggled: playing)` | An icon that turns into its opposite instead of being swapped. Also `menuClose`, `plusClose`, `arrowCheck` |
+| `LikeButton(liked:, onChanged:)` | A heart that pops, opens a ring and throws a few sparks when liked. Un-liking is quiet |
+| `LiveSwitch(value:, onChanged:)` | A switch whose thumb stretches as it crosses |
+| `FlipCard(front:, back:, flipped:)` | A card that turns over in depth. Both faces the same size; `axis: Axis.vertical` tips it like a calendar |
+| `Sheen(child:, borderRadius:)` | One band of light across a card when it arrives, or when `play` changes. For the single thing on a screen that should catch the eye |
+
+`LikeButton` and `LiveSwitch` are controlled: change the value in
+`onChanged`. Put a count beside the heart in `PopOnChange`.
+
+## Scrolling
+
+**`RevealOnScroll(child:)`**: the child fades, rises and settles the first
+time it scrolls into view, once. Use it for the sections of a long page that
+start below the first screen; the first screen itself uses `arriveInTurn`.
+`index` staggers things that sit side by side.
+
+**`Parallax(child:, shift:)`**: a picture that drifts more slowly than the
+page as it scrolls past. Give it a fixed size (`SizedBox`, `AspectRatio`);
+the child is laid out `shift` pixels taller at each end.
+
+**`CollapsingHeader(title:, subtitle:, background:, leading:, trailing:)`**:
+a sliver for the top of a `CustomScrollView`. The picture drifts up and
+fades, the large title shrinks into a bar, and the bar frosts over.
+
+```dart
+CustomScrollView(slivers: [
+  CollapsingHeader(title: 'Kyoto', subtitle: 'Three days', background: picture),
+  SliverList.list(children: sections),
+])
+```
+
+## Pagers
+
+**`DepthCarousel(itemCount:, itemBuilder: (context, i, offset) => ..., controller:)`**:
+cards in a row with depth: the middle one full size, neighbours smaller and
+dimmer, coming forward as they are dragged in. `offset` tells each card how
+far it is from the middle, for drifting what is inside.
+
+**`PageDots(count:, controller:)`**: dots under any `PageView`. The current
+one stretches into a short bar and the stretch travels with the finger.
+Share one `PageController` between the pager and the dots (for
+`DepthCarousel`, create it with the same `viewportFraction`, 0.74 by default).
+
+## Text and number entry
+
+| Widget | Use for |
+|---|---|
+| `WordReveal('Welcome back, Maya', style:)` | A headline that arrives word by word, once. For the one line that sets the tone of a screen, never body text |
+| `CountStepper(value:, onChanged:, min:, max:)` | Minus, number, plus. The number rolls up when it grows and down when it shrinks; the buttons dim at the limits |
+| `PinDots(length:, filled:, error:, success:)` | Passcode dots: each pops as it fills, the row shakes when `error` changes, and turns green on `success` |
+| `NumberPad(onDigit:, onDelete:, corner:)` | Keys that light and shrink under the finger. Pair with `PinDots` |
+
+## Changing screens
+
+Pick the transition by what the move means, and use the same one for the
+same kind of move across the app:
+
+| Route | The move |
+|---|---|
+| Platform push (`MaterialPageRoute`, `CupertinoPageRoute`) | Going deeper: list to detail. Keep this for most navigation, it carries the back swipe |
+| `MotionRoute.sharedAxis((_) => Step2())` | The next step of the same task |
+| `MotionRoute.fadeThrough((_) => Home())` | Unrelated screens: after sign-in, switching area |
+| `MotionRoute.rise((_) => Compose())` | Something opened on top of where you were |
+| `BloomRoute.from(context, (_) => New())` | A screen that grows out of the button that was tapped |
+
+The screen underneath only moves when it was opened with a `MotionRoute`
+too.
+
+**`TopBanner.show(context, title:, message:, leading:)`**: a short message
+that drops from the top and leaves by itself; it can be flicked away. It is
+for news with no place of its own on the screen (a message arrived, the
+connection came back). When the control that was pressed can show the
+result, let it do that instead.
+
 ## Bigger pieces
 
 **`HoldToTalkBar`**: a dark bar that records while held. It shows a red mic,
@@ -291,6 +444,12 @@ Most apps start from `ListTile`, `Checkbox`, `ElevatedButton` and
 | `ElevatedButton` + `SnackBar` for success | `ResultButton` | The button says what happened |
 | `Center(child: Text('Nothing here'))` | `EmptyState` | Explains and offers the next step |
 | `CircularProgressIndicator` | `DelayedSpinner` or `Skeleton` | Quick loads show nothing; long ones show shape |
+| `Switch` | `LiveSwitch` | The thumb stretches as it crosses |
+| `Dismissible` | `SwipeActions` | Named actions the person chooses, not one silent delete |
+| `SliverAppBar` with `FlexibleSpaceBar` | `CollapsingHeader` | Picture drifts and fades, title shrinks into a frosted bar |
+| Confirmation dialog for a payment | `SlideToConfirm` | Deliberate, and the result shows where the finger was |
+| `IconButton` swapping play and pause icons | `MorphIcon` | One icon that turns into the other |
+| `SnackBar` for news | `TopBanner` | Drops in where notifications come from, leaves by itself |
 
 Keeping stock widgets is fine where they are not the focus. Inside them,
 `LiveGlyph` follows `IconTheme` like `Icon` does.

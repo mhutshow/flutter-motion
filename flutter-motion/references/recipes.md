@@ -10,6 +10,7 @@ How to build new motion in the same style as the kit, and the traps to avoid.
 - Sharp, calm images
 - Filter and tab changes
 - Testing animated widgets
+- Recording a demo clip
 - Android notes
 
 ## A new drawn icon
@@ -164,6 +165,23 @@ A blurry cover reads as "cheap" faster than any missing animation.
   checking the end state is there after a single `pump`.
 - When asserting "no animation ran", look only inside the widget under test;
   route transitions add their own `FadeTransition`s.
+
+## Recording a demo clip
+
+To show motion to someone (a pull request, a README, a client) without a
+phone, record it from a widget test. `assets/examples/clip_recorder.dart`
+pumps a screen 40 ms at a time and saves every frame, so the clip is smooth
+whatever the machine. Copy it into `test/`, write a `clip(...)` with the
+taps and drags to perform (its header shows how), run `flutter test` on that
+file and join the frames with the `ffmpeg` line in the header.
+
+- Pass the app's real font files, or all text is drawn as boxes.
+- The recorder turns real shadows on; tests paint them as solid blocks
+  otherwise.
+- Timers and `Future.delayed` in the app advance with the pumps, but real
+  network calls and platform plugins do not run. Give the screen fake data.
+- A script that fails is a real bug more often than not: the recorder drives
+  the screen like a person, frame by frame.
 
 ## Android notes
 

@@ -7,6 +7,8 @@ what should move on a screen; the kit handles how.
 - What motion is for
 - The six moments
 - Timing and curves
+- Dragging
+- Which way a screen arrives
 - Things that make an app feel cheap
 - Accessibility and device settings
 - Performance
@@ -75,6 +77,25 @@ Guidance:
 - Stagger only during the first ~600 ms of a screen. After that, new rows
   just appear, or scrolling feels laggy.
 - When in doubt make it shorter. Motion that is noticed as motion is too long.
+
+## Dragging
+
+Anything the finger moves (a card, a knob, a row, a sheet) follows it
+exactly, one for one, with no easing or lag. Easing a dragged thing makes it
+feel as if it is on a rubber band. Animation begins only at release: it
+either finishes the move or springs back, and which one depends on how far
+it went and how fast it was moving. Tell the person which it will be before
+they let go (a mark that fades in, a haptic tick at the point of no return).
+Every drag needs a tap or button that does the same thing.
+
+## Which way a screen arrives
+
+A transition tells the person where the new screen sits. Deeper in the same
+list: push from the side. The next step of one task: a short sideways slide
+with a cross-fade. Somewhere unrelated: fade through. Something opened on
+top: rise from below, or bloom out of the button. Pick one meaning for each
+and keep it everywhere; an app that uses four transitions at random feels
+less finished than one that uses a single plain push.
 
 ## Things that make an app feel cheap
 

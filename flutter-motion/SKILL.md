@@ -1,6 +1,6 @@
 ---
 name: flutter-motion
-description: "Motion, animation and animated icons for Flutter apps, with a ready-made kit of widgets: press feedback, staggered screen arrival, drawn icons that move, a floating bottom bar, a bloom action button and bloom screen opening, live counters and timers, hold-to-talk, buttons that become their result, stamps, empty states, loading placeholders, onboarding scenes. Use this whenever a Flutter app should feel smooth, premium, alive or native: the user says the UI feels flat, static or cheap, asks for animation, motion, transitions, micro-interactions, animated icons, a bottom navigation bar, a floating action button, bloom or reveal effects, Lottie-style effects, haptics or a nicer onboarding, or shares a video or app they want theirs to feel like. Also use it when building any new Flutter screen, list, button, sheet or empty state, so motion is designed in from the start, and when fixing janky or missing animation on Android."
+description: "Motion, animation and animated icons for Flutter apps, with a ready-made widget kit and six example screens: press feedback, staggered arrival, drawn icons that move, a floating bottom bar, a bloom action button, charts that draw themselves, slide-to-confirm, a swipeable card deck, swipe actions, morphing icons, a like burst, scroll reveal, parallax, a collapsing header, a carousel, page transitions, live counters, hold-to-talk, result buttons, empty and loading states. Use this whenever a Flutter app should feel smooth, premium, alive or native: the UI feels flat, static or cheap, or the user asks for animation, motion, transitions, micro-interactions, gestures, animated icons, charts, a bottom bar, a floating action button, Lottie-style effects, haptics or onboarding, wants a demo GIF of a screen, or shares an app they want theirs to feel like. Also use it when building any new Flutter screen, list, button or sheet, so motion is designed in, and when fixing janky or missing animation on Android."
 ---
 
 # Flutter motion
@@ -14,7 +14,9 @@ app, so prefer the kit over writing animation from scratch.
 | Path | What it is |
 |---|---|
 | `assets/motion_kit/` | Drop-in Dart files. Pure Flutter, no packages. Copy into the app's `lib/`. |
-| `assets/examples/motion_gallery.dart` | One screen showing every piece. Use it to see and feel the kit, and as usage reference. |
+| `assets/examples/showcase/` | Six whole screens built with the kit (wallet, music player, to-do list, product page, passcode, card deck) plus a home screen that opens them. The best reference for how pieces combine on a real screen. Copy the folder to `lib/showcase/` beside `lib/motion_kit/` and run `ShowcaseApp`. They draw their own artwork, so they need no image files. |
+| `assets/examples/motion_gallery.dart` | One screen showing every piece on its own. Copy to `lib/` beside `motion_kit/`. |
+| `assets/examples/clip_recorder.dart` | Records any screen to frames from a widget test, for a demo GIF with no phone or simulator. See "Recording a demo clip" in `references/recipes.md`. |
 | `assets/examples/motion_kit_test.dart` | Smoke tests for the kit. Copy into the project's `test/` and fix the import, so the kit stays covered. |
 | `references/principles.md` | The rules that make motion feel premium, and why. Read before designing motion for a screen. |
 | `references/kit.md` | Every widget in the kit with when to use it and a snippet. Read when picking a widget. |
@@ -51,6 +53,13 @@ app, so prefer the kit over writing animation from scratch.
    - replace "Nothing here" text with `EmptyState`
    - make changing numbers and statuses move: `AnimatedNumber`, `PopOnChange`, `SwapIn`, `RollingText`
    - give "done" a moment: `CheckMark`, `ResultButton`, `showStampMoment`, `showSentMoment`
+   - let small charts draw themselves: `LiveLine`, `LiveBars`
+   - make two-state controls turn into each other: `MorphIcon`, `LiveSwitch`, `LikeButton`
+   - on a long page, `RevealOnScroll` for sections below the first screen and `CollapsingHeader` at the top
+   - for an action that must be deliberate, `SlideToConfirm` instead of a dialog
+
+   When building a whole screen, open the nearest one in
+   `assets/examples/showcase/` first and follow how it combines the pieces.
 
 5. **Build new pieces in the same style** when the kit has no fit, following
    `references/recipes.md`, so new motion matches the rest.
@@ -91,6 +100,12 @@ These are the ones that, when skipped, make an app feel generated or cheap.
   result, the button that caused it settles quietly into its done state
   ("Paid $14.00", with Undo if that is safe) with no second flourish.
   Confetti and other party effects are almost never the right finish.
+- **A dragged thing follows the finger exactly.** No easing while the finger
+  is down; animate only from the moment it lets go (finish the move or spring
+  back). Every drag also has a tap or button that does the same job.
+- **One transition per meaning.** Deeper: push. Next step: `sharedAxis`.
+  Unrelated: `fadeThrough`. Opened on top: `rise` or bloom. Keep it the same
+  everywhere.
 - **Pair motion with touch.** A light haptic on a meaningful press, a double
   tap on success. Sparingly; not on every tap.
 

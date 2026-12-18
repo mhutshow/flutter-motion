@@ -23,6 +23,13 @@ class _MotionGalleryState extends State<MotionGallery> {
   int _segment = 0;
   int _wrong = 0;
   bool _loading = true;
+  bool _toggled = false;
+  bool _liked = false;
+  bool _flipped = false;
+  int _qty = 1;
+  int _pin = 0;
+  int _barPick = 2;
+  List<double> _series = const [3, 5, 4, 7, 6, 9];
   final _recorder = _PretendRecorder();
 
   @override
@@ -268,6 +275,165 @@ class _MotionGalleryState extends State<MotionGallery> {
                   ),
                 ),
               ],
+            ),
+          ),
+          _section(
+            'Charts that draw and grow (tap a bar)',
+            Column(
+              children: [
+                LiveLine(values: _series, height: 90),
+                const SizedBox(height: 8),
+                LiveBars(
+                  values: _series,
+                  labels: const ['M', 'T', 'W', 'T', 'F', 'S'],
+                  selected: _barPick,
+                  height: 120,
+                  onSelect: (i) => setState(() {
+                    _barPick = i;
+                    _series = [for (final v in _series.reversed) v];
+                  }),
+                ),
+              ],
+            ),
+          ),
+          _section(
+            'Icons that turn into their opposite',
+            Pressable(
+              onTap: () => setState(() => _toggled = !_toggled),
+              child: Row(
+                children: [
+                  for (final m in Morph.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 22),
+                      child: MorphIcon(m, toggled: _toggled, size: 30),
+                    ),
+                  const Spacer(),
+                  LiveSwitch(
+                    value: _toggled,
+                    onChanged: (v) => setState(() => _toggled = v),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          _section(
+            'Like, count, passcode dots',
+            Row(
+              children: [
+                LikeButton(
+                  liked: _liked,
+                  onChanged: (v) => setState(() => _liked = v),
+                ),
+                const SizedBox(width: 12),
+                CountStepper(
+                  value: _qty,
+                  min: 1,
+                  max: 9,
+                  onChanged: (v) => setState(() => _qty = v),
+                ),
+                const Spacer(),
+                Pressable(
+                  onTap: () => setState(() => _pin = (_pin + 1) % 5),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: PinDots(length: 4, filled: _pin, success: _pin == 4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _section(
+            'Slide to confirm',
+            SlideToConfirm(
+              label: 'Slide to pay',
+              onConfirmed: () async {
+                await Future<void>.delayed(const Duration(milliseconds: 500));
+                return 'Paid';
+              },
+            ),
+          ),
+          _section(
+            'A card that turns over (tap), with a sheen on arrival',
+            Pressable(
+              onTap: () => setState(() => _flipped = !_flipped),
+              child: SizedBox(
+                height: 90,
+                child: FlipCard(
+                  flipped: _flipped,
+                  front: Sheen(
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: c.primary,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        'Front',
+                        style: TextStyle(color: c.onPrimary, fontSize: 17),
+                      ),
+                    ),
+                  ),
+                  back: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.muted,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Text('Back', style: TextStyle(fontSize: 17)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _section(
+            'A row that slides aside (swipe left)',
+            SwipeActions(
+              actions: [
+                SwipeAction(
+                  label: 'Archive',
+                  icon: const LiveGlyph(Glyph.box, size: 22),
+                  onTap: () {},
+                ),
+                SwipeAction(
+                  label: 'Delete',
+                  icon: const LiveGlyph(
+                    Glyph.trash,
+                    size: 22,
+                    color: Colors.white,
+                  ),
+                  color: c.destructive,
+                  onTap: () {},
+                ),
+              ],
+              child: Container(
+                height: 60,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.centerLeft,
+                decoration: BoxDecoration(
+                  color: c.muted,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Text(
+                  'Invoice 1042',
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
+            ),
+          ),
+          _section(
+            'A banner for news with no place of its own',
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton(
+                onPressed: () => TopBanner.show(
+                  context,
+                  title: 'Back online',
+                  message: 'Three changes were sent.',
+                  leading: const LiveGlyph(Glyph.send, arrive: 2),
+                ),
+                child: const Text('Show banner'),
+              ),
             ),
           ),
           _section(

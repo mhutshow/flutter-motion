@@ -217,4 +217,303 @@ void main() {
     expect(find.text('No orders yet'), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
   });
+  testWidgets('charts grow, select and take new values', (tester) async {
+    int? picked;
+    Widget chart(List<double> v) => _app(
+      SizedBox(
+        width: 300,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LiveLine(values: v),
+            LiveBars(
+              values: v,
+              labels: [for (var i = 0; i < v.length; i++) 'b$i'],
+              selected: picked,
+              onSelect: (i) => picked = i,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(chart(const [1, 4, 2, 6]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('b2'));
+    expect(picked, 2);
+    await tester.pumpWidget(chart(const [5, 1, 3]));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('slide to confirm springs back early and confirms at the end', (
+    tester,
+  ) async {
+    var confirmed = 0;
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 320,
+          child: SlideToConfirm(
+            label: 'Slide to pay',
+            onConfirmed: () async {
+              confirmed++;
+              return 'Paid';
+            },
+          ),
+        ),
+      ),
+    );
+    final start =
+        tester.getTopLeft(find.byType(SlideToConfirm)) + const Offset(30, 30);
+    await tester.dragFrom(start, const Offset(90, 0));
+    await tester.pumpAndSettle();
+    expect(confirmed, 0);
+    expect(find.text('Slide to pay'), findsOneWidget);
+    await tester.dragFrom(start, const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(confirmed, 1);
+    expect(find.text('Paid'), findsOneWidget);
+  });
+
+  testWidgets('swipe deck: a short drag returns, a long one moves on, undo', (
+    tester,
+  ) async {
+    final deck = SwipeDeckController();
+    final gone = <(int, SwipeSide)>[];
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 300,
+          height: 400,
+          child: SwipeDeck(
+            controller: deck,
+            itemCount: 2,
+            onSwiped: (i, side) => gone.add((i, side)),
+            empty: const Text('none left'),
+            itemBuilder: (_, i) => ColoredBox(
+              color: Colors.white,
+              child: Center(child: Text('card $i')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.text('card 0'), const Offset(40, 0));
+    await tester.pumpAndSettle();
+    expect(gone, isEmpty);
+    await tester.drag(find.text('card 0'), const Offset(220, 0));
+    await tester.pumpAndSettle();
+    expect(gone, [(0, SwipeSide.right)]);
+    deck.swipe(SwipeSide.left);
+    await tester.pumpAndSettle();
+    expect(gone.last, (1, SwipeSide.left));
+    expect(find.text('none left'), findsOneWidget);
+    deck.undo();
+    await tester.pumpAndSettle();
+    expect(find.text('card 1'), findsOneWidget);
+  });
+
+  testWidgets('swipe actions open, act and close', (tester) async {
+    var deleted = false;
+    await tester.pumpWidget(
+      _app(
+        SwipeActions(
+          actions: [
+            SwipeAction(
+              label: 'Delete',
+              icon: const Icon(Icons.delete),
+              onTap: () => deleted = true,
+            ),
+          ],
+          child: const SizedBox(
+            width: 300,
+            height: 60,
+            child: ColoredBox(color: Colors.white, child: Text('row')),
+          ),
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Delete'), findsNothing);
+    await tester.drag(find.text('row'), const Offset(-80, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Delete'));
+    await tester.pumpAndSettle();
+    expect(deleted, isTrue);
+    expect(find.bySemanticsLabel('Delete'), findsNothing);
+  });
+
+  testWidgets('morph, like, switch, flip and sheen settle in both states', (
+    tester,
+  ) async {
+    for (final on in [false, true, false]) {
+      await tester.pumpWidget(
+        _app(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final m in Morph.values) MorphIcon(m, toggled: on),
+              LikeButton(liked: on, onChanged: (_) {}),
+              LiveSwitch(value: on, onChanged: (_) {}),
+              SizedBox(
+                width: 100,
+                height: 60,
+                child: FlipCard(
+                  flipped: on,
+                  front: const Text('front'),
+                  back: const Text('back'),
+                ),
+              ),
+              const Sheen(child: Text('card')),
+            ],
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text(on ? 'back' : 'front').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('scroll pieces: reveal plays once in view, header folds', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              const CollapsingHeader(
+                title: 'Kyoto',
+                subtitle: 'Three days',
+                background: ColoredBox(color: Colors.teal),
+              ),
+              SliverList.list(
+                children: [
+                  for (var i = 0; i < 12; i++)
+                    RevealOnScroll(
+                      child: SizedBox(
+                        height: 160,
+                        child: Parallax(child: Text('section $i')),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Kyoto'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('carousel and dots follow the page', (tester) async {
+    final pages = PageController(viewportFraction: 0.74);
+    addTearDown(pages.dispose);
+    int? shown;
+    await tester.pumpWidget(
+      _app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DepthCarousel(
+              controller: pages,
+              itemCount: 4,
+              onChanged: (i) => shown = i,
+              itemBuilder: (_, i, _) => Center(child: Text('cover $i')),
+            ),
+            PageDots(count: 4, controller: pages),
+          ],
+        ),
+      ),
+    );
+    await tester.drag(find.text('cover 0'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(shown, 1);
+  });
+
+  testWidgets('word reveal, stepper, pin dots and pad', (tester) async {
+    var count = 1;
+    final typed = <int>[];
+    late StateSetter set;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, s) {
+            set = s;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const WordReveal(
+                  'Good to see you',
+                  style: TextStyle(fontSize: 20),
+                ),
+                CountStepper(
+                  value: count,
+                  min: 1,
+                  max: 2,
+                  onChanged: (v) => set(() => count = v),
+                ),
+                PinDots(length: 4, filled: typed.length, error: typed.length),
+                NumberPad(
+                  keySize: 44,
+                  onDigit: (n) => set(() => typed.add(n)),
+                  onDelete: () => set(typed.removeLast),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Good to see you'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    expect(count, 2);
+    await tester.tap(find.bySemanticsLabel('More')); // at the limit
+    await tester.pumpAndSettle();
+    expect(count, 2);
+    await tester.tap(find.text('7'));
+    await tester.tap(find.text('0'));
+    await tester.pumpAndSettle();
+    expect(typed, [7, 0]);
+    await tester.tap(find.bySemanticsLabel('Delete'));
+    await tester.pumpAndSettle();
+    expect(typed, [7]);
+  });
+
+  testWidgets('routes open and close; a banner drops in and leaves by itself', (
+    tester,
+  ) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: nav,
+        home: const Scaffold(body: Text('home')),
+      ),
+    );
+    for (final route in [
+      MotionRoute<void>.fadeThrough((_) => const Scaffold(body: Text('next'))),
+      MotionRoute<void>.sharedAxis((_) => const Scaffold(body: Text('next'))),
+      MotionRoute<void>.rise((_) => const Scaffold(body: Text('next'))),
+    ]) {
+      nav.currentState!.push(route);
+      await tester.pumpAndSettle();
+      expect(find.text('next'), findsOneWidget);
+      nav.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('home'), findsOneWidget);
+    }
+    TopBanner.show(tester.element(find.text('home')), title: 'Back online');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Back online'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Back online'), findsNothing);
+  });
 }

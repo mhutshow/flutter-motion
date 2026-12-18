@@ -119,6 +119,9 @@ class _PressableState extends State<Pressable> {
     );
     if (widget.semanticLabel != null) {
       child = Semantics(
+        // Its own node, so a labelled button inside a tappable row or a
+        // draggable area is still found by name.
+        container: true,
         button: true,
         label: widget.semanticLabel,
         excludeSemantics: true,
