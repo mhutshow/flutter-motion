@@ -63,3 +63,7 @@ flutter-motion/          the skill itself
   assets/examples/       gallery screen and tests
 demo/                    screenshots for this page
 ```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
